@@ -16,11 +16,7 @@ from core.models import Job
 class WebDiscoverySource(BaseSource):
     name = "web_discovery"
 
-    DDG_URL = "https://html.duckduckgo.com/html/"
-    USER_AGENT = (
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
-    )
+    SERPER_URL = "https://google.serper.dev/search"
 
     # Targeted dorks for Supto's strict tech stack + remote / BD-friendly
     DORKS = [
@@ -34,22 +30,32 @@ class WebDiscoverySource(BaseSource):
     ]
 
     async def fetch(self) -> list[Job]:
+        api_key = os.getenv("SERPER_API_KEY", "").strip()
+        if not api_key:
+            return []
+
         discovered_urls: list[str] = []
         headers = {
-            "User-Agent": self.USER_AGENT,
-            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-            "Accept-Language": "en-US,en;q=0.9",
+            "X-API-KEY": api_key,
+            "Content-Type": "application/json",
         }
 
-        async with httpx.AsyncClient(timeout=20, follow_redirects=True, headers=headers) as client:
+        async with httpx.AsyncClient(timeout=20, headers=headers) as client:
             for dork in self.DORKS:
                 try:
-                    resp = await client.post(self.DDG_URL, data={"q": dork})
+                    resp = await client.post(
+                        self.SERPER_URL,
+                        json={"q": dork, "num": 20, "tbs": "qdr:m"},
+                    )
                     if resp.status_code == 200:
-                        discovered_urls.extend(self._extract_ddg_urls(resp.text))
+                        data = resp.json()
+                        for item in data.get("organic", []):
+                            link = item.get("link") or ""
+                            if link.startswith("http"):
+                                discovered_urls.append(link)
                 except Exception:
                     pass
-                await asyncio.sleep(1.5)
+                await asyncio.sleep(0.3)
 
         gh_tokens, lever_slugs, ashby_slugs = self._classify_ats_targets(discovered_urls)
 
