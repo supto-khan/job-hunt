@@ -18,18 +18,20 @@ class WebDiscoverySource(BaseSource):
 
     SERPER_URL = "https://google.serper.dev/search"
 
-    # Targeted dorks for Supto's strict tech stack + remote / BD-friendly
+    # Targeted dorks for Supto's strict tech stack + remote / BD-friendly across 5 ATS platforms
     DORKS = [
         "site:boards.greenhouse.io angular remote",
         "site:boards.greenhouse.io react remote",
-        "site:boards.greenhouse.io nextjs remote",
         "site:boards.greenhouse.io laravel remote",
-        "site:boards.greenhouse.io nodejs remote",
         "site:jobs.lever.co angular remote",
         "site:jobs.lever.co react remote",
-        "site:jobs.lever.co nodejs remote",
         "site:jobs.ashbyhq.com react remote",
         "site:jobs.ashbyhq.com angular remote",
+        "site:apply.workable.com angular remote",
+        "site:apply.workable.com react remote",
+        "site:apply.workable.com laravel remote",
+        "site:jobs.smartrecruiters.com angular remote",
+        "site:jobs.smartrecruiters.com react remote",
     ]
 
     async def fetch(self) -> list[Job]:
@@ -60,7 +62,7 @@ class WebDiscoverySource(BaseSource):
                     pass
                 await asyncio.sleep(0.3)
 
-        gh_tokens, lever_slugs, ashby_slugs = self._classify_ats_targets(discovered_urls)
+        gh_tokens, lever_slugs, ashby_slugs, workable_slugs, sr_slugs = self._classify_ats_targets(discovered_urls)
 
         sem = asyncio.Semaphore(5)
         tasks = []
@@ -70,6 +72,10 @@ class WebDiscoverySource(BaseSource):
             tasks.append(self._fetch_lever_board(slug, sem))
         for slug in ashby_slugs:
             tasks.append(self._fetch_ashby_board(slug, sem))
+        for slug in workable_slugs:
+            tasks.append(self._fetch_workable_board(slug, sem))
+        for slug in sr_slugs:
+            tasks.append(self._fetch_smartrecruiters_board(slug, sem))
 
         if not tasks:
             return []
@@ -98,10 +104,12 @@ class WebDiscoverySource(BaseSource):
                 urls.append(href)
         return urls
 
-    def _classify_ats_targets(self, urls: list[str]) -> tuple[set[str], set[str], set[str]]:
+    def _classify_ats_targets(self, urls: list[str]) -> tuple[set[str], set[str], set[str], set[str], set[str]]:
         gh_tokens: set[str] = set()
         lever_slugs: set[str] = set()
         ashby_slugs: set[str] = set()
+        workable_slugs: set[str] = set()
+        sr_slugs: set[str] = set()
 
         for u in urls:
             try:
@@ -120,10 +128,14 @@ class WebDiscoverySource(BaseSource):
                     lever_slugs.add(slug)
                 elif "jobs.ashbyhq.com" in host:
                     ashby_slugs.add(slug)
+                elif "apply.workable.com" in host:
+                    workable_slugs.add(slug)
+                elif "jobs.smartrecruiters.com" in host:
+                    sr_slugs.add(slug)
             except Exception:
                 continue
 
-        return gh_tokens, lever_slugs, ashby_slugs
+        return gh_tokens, lever_slugs, ashby_slugs, workable_slugs, sr_slugs
 
     async def _fetch_greenhouse_board(self, token: str, sem: asyncio.Semaphore) -> list[Job]:
         url = f"https://boards-api.greenhouse.io/v1/boards/{token}/jobs?content=true"
@@ -205,5 +217,67 @@ class WebDiscoverySource(BaseSource):
                 url=item.get("jobUrl") or item.get("applyUrl") or "",
                 source=f"discovery:ashby:{slug}",
                 posted_date=item.get("publishedAt") or "",
+            ))
+        return jobs
+
+    async def _fetch_workable_board(self, slug: str, sem: asyncio.Semaphore) -> list[Job]:
+        url = f"https://apply.workable.com/api/v3/accounts/{slug}/jobs"
+        async with sem:
+            try:
+                async with httpx.AsyncClient(timeout=15) as client:
+                    r = await client.post(url, json={"query": "", "location": [], "department": [], "worktype": [], "remote": []})
+                    if r.status_code != 200:
+                        return []
+                    data = r.json()
+            except Exception:
+                return []
+
+        jobs: list[Job] = []
+        for item in data.get("results", []):
+            shortcode = item.get("shortcode") or ""
+            job_url = f"https://apply.workable.com/{slug}/j/{shortcode}/" if shortcode else ""
+            loc_obj = item.get("location") or {}
+            loc = loc_obj.get("city") or loc_obj.get("country") or ("Remote" if item.get("remote") else "")
+            if item.get("remote") and "remote" not in str(loc).lower():
+                loc = f"Remote ({loc})" if loc else "Remote"
+            jobs.append(Job(
+                title=item.get("title") or "",
+                company=slug.replace("-", " ").title(),
+                location=loc or "Remote",
+                description=item.get("description") or "",
+                url=job_url,
+                source=f"discovery:workable:{slug}",
+                posted_date=item.get("published") or "",
+            ))
+        return jobs
+
+    async def _fetch_smartrecruiters_board(self, slug: str, sem: asyncio.Semaphore) -> list[Job]:
+        url = f"https://api.smartrecruiters.com/v1/companies/{slug}/postings"
+        async with sem:
+            try:
+                async with httpx.AsyncClient(timeout=15) as client:
+                    r = await client.get(url, params={"limit": 100})
+                    if r.status_code != 200:
+                        return []
+                    data = r.json()
+            except Exception:
+                return []
+
+        jobs: list[Job] = []
+        for item in data.get("content", []):
+            loc_obj = item.get("location") or {}
+            loc = loc_obj.get("city") or loc_obj.get("country") or "Remote"
+            if loc_obj.get("remote"):
+                loc = f"Remote ({loc})" if loc and loc != "Remote" else "Remote"
+            job_id = item.get("id") or ""
+            job_url = f"https://jobs.smartrecruiters.com/{slug}/{job_id}" if job_id else ""
+            jobs.append(Job(
+                title=item.get("name") or "",
+                company=(item.get("company") or {}).get("name") or slug.replace("-", " ").title(),
+                location=loc,
+                description=item.get("jobAd", {}).get("sections", {}).get("jobDescription", {}).get("text", "") if isinstance(item.get("jobAd"), dict) else "",
+                url=job_url,
+                source=f"discovery:smartrecruiters:{slug}",
+                posted_date=item.get("releasedDate") or "",
             ))
         return jobs
