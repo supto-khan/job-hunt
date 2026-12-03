@@ -18,40 +18,10 @@ class RSSSource(BaseSource):
             "name": "himalayas_remote",
             "url": "https://himalayas.app/jobs/rss",
         },
-        # LaraJobs (Laravel / PHP specialized)
-        {
-            "name": "larajobs",
-            "url": "https://larajobs.com/feed",
-        },
-        # WorkingNomads Development Feed
-        {
-            "name": "workingnomads",
-            "url": "https://www.workingnomads.com/jobs?category=development&format=rss",
-        },
-        # Arc.dev Remote Engineering Feed
-        {
-            "name": "arc_dev",
-            "url": "https://arc.dev/remote-jobs/rss",
-        },
         # NoDesk Remote Tech Feed
         {
             "name": "nodesk",
             "url": "https://nodesk.co/remote-jobs/index.xml",
-        },
-        # JS Remotely (React / Node / TS / Angular)
-        {
-            "name": "jsremotely",
-            "url": "https://jsremotely.com/rss.xml",
-        },
-        # Jobspresso Tech Feed
-        {
-            "name": "jobspresso",
-            "url": "https://jobspresso.co/category/tech/feed/",
-        },
-        # RemoteFirstJobs Feed
-        {
-            "name": "remotefirstjobs",
-            "url": "https://remotefirstjobs.com/rss",
         },
         # Real Work From Anywhere Feeds
         {
@@ -59,31 +29,13 @@ class RSSSource(BaseSource):
             "url": "https://www.realworkfromanywhere.com/remote-fullstack-jobs/rss.xml",
         },
         {
-            "name": "realwork_frontend",
-            "url": "https://www.realworkfromanywhere.com/remote-frontend-jobs/rss.xml",
-        },
-        {
             "name": "realwork_backend",
             "url": "https://www.realworkfromanywhere.com/remote-backend-jobs/rss.xml",
         },
-        {
-            "name": "realwork_devops",
-            "url": "https://www.realworkfromanywhere.com/remote-devops-and-sysadmin-jobs/rss.xml",
-        },
-        # Authentic Jobs (Web Dev & Design)
+        # Authentic Jobs (Web Dev)
         {
             "name": "authenticjobs",
             "url": "https://authenticjobs.com/feed/",
-        },
-        # Dribbble Tech & Design Jobs
-        {
-            "name": "dribbble_jobs",
-            "url": "https://dribbble.com/jobs.rss",
-        },
-        # ReliefWeb (UN OCHA Global & Remote Tech Consultancy)
-        {
-            "name": "reliefweb_remote",
-            "url": "https://reliefweb.int/jobs/rss.xml?view=unspecified-location",
         },
     ]
 
