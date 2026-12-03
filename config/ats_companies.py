@@ -25,6 +25,13 @@ GREENHOUSE_COMPANIES = [
     {"name": "Tailscale", "token": "tailscale", "domain": "tailscale.com"},
     {"name": "Checkly", "token": "checkly", "domain": "checklyhq.com"},
     {"name": "PlanetScale", "token": "planetscale", "domain": "planetscale.com"},
+    {"name": "Cloudflare", "token": "cloudflare", "domain": "cloudflare.com"},
+    {"name": "Elastic", "token": "elastic", "domain": "elastic.co"},
+    {"name": "HashiCorp", "token": "hashicorp", "domain": "hashicorp.com"},
+    {"name": "Zapier", "token": "zapier", "domain": "zapier.com"},
+    {"name": "Grafana Labs", "token": "grafanalabs", "domain": "grafana.com"},
+    {"name": "Netlify", "token": "netlify", "domain": "netlify.com"},
+    {"name": "Contentful", "token": "contentful", "domain": "contentful.com"},
 ]
 
 # List of Lever site slugs (e.g., jobs.lever.co/{slug})
@@ -43,6 +50,9 @@ LEVER_COMPANIES = [
     {"name": "Coursera", "slug": "coursera", "domain": "coursera.org"},
     {"name": "Duolingo", "slug": "duolingo", "domain": "duolingo.com"},
     {"name": "Eventbrite", "slug": "eventbrite", "domain": "eventbrite.com"},
+    {"name": "Remote", "slug": "remote", "domain": "remote.com"},
+    {"name": "Oyster", "slug": "oyster", "domain": "oysterhr.com"},
+    {"name": "Buffer", "slug": "buffer", "domain": "buffer.com"},
 ]
 
 # List of Ashby board slugs (e.g., jobs.ashbyhq.com/{slug})
@@ -66,6 +76,11 @@ ASHBY_COMPANIES = [
     {"name": "LangChain", "slug": "langchain", "domain": "langchain.com"},
     {"name": "LlamaIndex", "slug": "llamaindex", "domain": "llamaindex.ai"},
     {"name": "Groq", "slug": "groq", "domain": "groq.com"},
+    {"name": "PostHog", "slug": "posthog", "domain": "posthog.com"},
+    {"name": "Supabase", "slug": "supabase", "domain": "supabase.com"},
+    {"name": "Deel", "slug": "deel", "domain": "deel.com"},
+    {"name": "Cal.com", "slug": "cal", "domain": "cal.com"},
+    {"name": "ElevenLabs", "slug": "elevenlabs", "domain": "elevenlabs.io"},
 ]
 
 # List of Workable account slugs

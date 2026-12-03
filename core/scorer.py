@@ -262,7 +262,7 @@ def score_job(title: str, description: str, location: str = "",
             title_matches.append(kw)
 
     if title_matches:
-        pts = min(len(title_matches) * 12, w_title)
+        pts = min(len(title_matches) * 18, w_title)
         score += pts
         reasons.append(f"Title match: {', '.join(title_matches[:6])}")
 
@@ -275,10 +275,10 @@ def score_job(title: str, description: str, location: str = "",
     secondary_budget = max(0, w_tech - core_budget)
 
     if core_tech:
-        score += min(len(core_tech) * 12, core_budget)
+        score += min(len(core_tech) * 20, core_budget)
         reasons.append(f"Core tech: {', '.join(core_tech)}")
     if secondary_tech:
-        score += min(len(secondary_tech) * 3, secondary_budget)
+        score += min(len(secondary_tech) * 5, secondary_budget)
         reasons.append(f"Related tech: {', '.join(secondary_tech[:8])}")
 
     # Must-have / Required primary tech check (e.g. ['angular'] for an Angular specialist)
@@ -336,6 +336,9 @@ def score_job(title: str, description: str, location: str = "",
     elif bd_check["result"] == "no":
         score = max(0, score - 50)
         red_flags.append(f"Location restriction: {bd_check['note']}")
+    elif score >= 60:
+        # Strong stack + title match on remote-eligible job (reserve 100 for explicit BD-friendly)
+        score = min(95, score + 8)
 
     score = max(0, min(100, score))
 
