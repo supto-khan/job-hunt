@@ -48,7 +48,7 @@ class WebDiscoverySource(BaseSource):
                 try:
                     resp = await client.post(
                         self.SERPER_URL,
-                        json={"q": dork, "num": 20},
+                        json={"q": dork, "num": 10},
                     )
                     if resp.status_code == 200:
                         data = resp.json()
