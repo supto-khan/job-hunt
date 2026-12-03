@@ -29,6 +29,7 @@ from sources.adzuna import AdzunaSource
 from sources.freehire import FreeHireSource
 from sources.himalayas import HimalayasSource
 from sources.workingnomads import WorkingNomadsSource
+from sources.web_discovery import WebDiscoverySource
 from config.settings import RAPIDAPI_KEY
 
 # Days before a job not re-seen gets deleted (cleanup). Could be profile-driven
@@ -57,6 +58,7 @@ def _build_job_board_sources() -> list:
         FreeHireSource(limit_per_query=1000, posted_within_days=30, pages_per_query=10),
         HimalayasSource(),
         WorkingNomadsSource(),
+        WebDiscoverySource(),
         RemotiveSource(),
         RemoteOKSource(),
         ArbeitnowSource(),
@@ -362,6 +364,7 @@ async def run_multi_profile_hunt(remote_only: bool = True) -> dict:
         ),
         HimalayasSource(),
         WorkingNomadsSource(),
+        WebDiscoverySource(),
         RemotiveSource(),
         RemoteOKSource(),
         ArbeitnowSource(),
