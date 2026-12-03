@@ -20,13 +20,16 @@ class WebDiscoverySource(BaseSource):
 
     # Targeted dorks for Supto's strict tech stack + remote / BD-friendly
     DORKS = [
-        'site:boards.greenhouse.io ("angular" OR "react" OR "next.js") "remote"',
-        'site:boards.greenhouse.io ("laravel" OR "php" OR "node.js") "remote"',
-        'site:jobs.lever.co ("angular" OR "react" OR "next.js") "remote"',
-        'site:jobs.lever.co ("laravel" OR "php" OR "node.js") "remote"',
-        'site:jobs.ashbyhq.com ("angular" OR "react" OR "next.js" OR "node.js") "remote"',
-        'site:boards.greenhouse.io ("angular" OR "react" OR "node.js") ("worldwide" OR "apac" OR "bangladesh")',
-        'site:jobs.ashbyhq.com ("angular" OR "react" OR "full stack") ("worldwide" OR "apac" OR "bangladesh")',
+        "site:boards.greenhouse.io angular remote",
+        "site:boards.greenhouse.io react remote",
+        "site:boards.greenhouse.io nextjs remote",
+        "site:boards.greenhouse.io laravel remote",
+        "site:boards.greenhouse.io nodejs remote",
+        "site:jobs.lever.co angular remote",
+        "site:jobs.lever.co react remote",
+        "site:jobs.lever.co nodejs remote",
+        "site:jobs.ashbyhq.com react remote",
+        "site:jobs.ashbyhq.com angular remote",
     ]
 
     async def fetch(self) -> list[Job]:
